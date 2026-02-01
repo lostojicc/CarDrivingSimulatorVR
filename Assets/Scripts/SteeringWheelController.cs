@@ -36,10 +36,14 @@ public class SteeringWheelController : MonoBehaviour {
 	}
 
 	private void FixedUpdate() {
+		if (!transform.parent) return; 
+
 		float springTorque = -currentAngle * spring;
 		float damperTorque = -rb.angularVelocity.z * damper;
 
 		rb.AddRelativeTorque(Vector3.forward * (springTorque + damperTorque), ForceMode.Acceleration);
 		Debug.Log(currentAngle);
     }
+
+	public float GetSteerValue => -currentAngle / 360f;
 }
