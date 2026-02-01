@@ -1,49 +1,77 @@
 using UnityEngine;
-using UnityEngine.Rendering;
+using UnityEngine.Events;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
-public class SteeringWheelController : MonoBehaviour {
-	// Start is called once before the first execution of Update after the MonoBehaviour is created
-	private Rigidbody rb;
+public class SteeringWheelController : XRBaseInteractable {
+	[Header("Wheel Settings")]
+	[SerializeField] private Transform wheelTransform; 
+	[SerializeField] private float maxAngle = 360f;  
+	[SerializeField] private float recenterSpeed = 3f;
 
-	private float currentAngle;
-	private float lastAngle;
+	private float currentAngle = 0f;
+	private float lastInteractorAngle = 0f;
+	private bool isGrabbed = false;
 
-	[SerializeField] private float spring = 5f;
-	[SerializeField] private float damper = 50f;
-
-    private void Awake() {
-        rb = GetComponent<Rigidbody>();
-    }
-
-    void Start() {
-		lastAngle = GetAngle();
+	protected override void OnSelectEntered(SelectEnterEventArgs args) {
+		base.OnSelectEntered(args);
+		isGrabbed = true;
+		lastInteractorAngle = GetInteractorAngle();
 	}
 
-	private float GetAngle() {
-		float angle = transform.localEulerAngles.z;
-		if (angle > 180f) angle -= 360f;
-		return angle;
+	protected override void OnSelectExited(SelectExitEventArgs args) {
+		base.OnSelectExited(args);
+		isGrabbed = false;
+		lastInteractorAngle = 0f;
 	}
 
-	// Update is called once per frame
-	void Update() {
-		float angle = GetAngle();
-		float delta = Mathf.DeltaAngle(lastAngle, angle);
+	public override void ProcessInteractable(XRInteractionUpdateOrder.UpdatePhase updatePhase) {
+		base.ProcessInteractable(updatePhase);
+
+		if (updatePhase == XRInteractionUpdateOrder.UpdatePhase.Dynamic) {
+			if (isGrabbed)
+				RotateWithHand();
+			else
+				RecenterWheel();
+		}
+	}
+
+	private void RotateWithHand() {
+		float handAngle = GetInteractorAngle();
+
+		float delta = Mathf.DeltaAngle(lastInteractorAngle, handAngle);
 
 		currentAngle += delta;
-		currentAngle = Mathf.Clamp(currentAngle, -360f, 360f);
-		lastAngle = angle;
+		currentAngle = Mathf.Clamp(currentAngle, -maxAngle, maxAngle);
+
+		Vector3 euler = wheelTransform.localEulerAngles;
+		euler.z = currentAngle;
+		wheelTransform.localEulerAngles = euler;
+
+		lastInteractorAngle = handAngle;
 	}
 
-	private void FixedUpdate() {
-		if (!transform.parent) return; 
+	private void RecenterWheel() {
+		currentAngle = Mathf.Lerp(currentAngle, 0f, recenterSpeed * Time.deltaTime);
 
-		float springTorque = -currentAngle * spring;
-		float damperTorque = -rb.angularVelocity.z * damper;
+		Vector3 euler = wheelTransform.localEulerAngles;
+		euler.z = currentAngle;
+		wheelTransform.localEulerAngles = euler;
+	}
 
-		rb.AddRelativeTorque(Vector3.forward * (springTorque + damperTorque), ForceMode.Acceleration);
-		Debug.Log(currentAngle);
-    }
+	private float GetInteractorAngle() {
+		if (interactorsSelecting.Count == 0)
+			return 0f;
 
-	public float GetSteerValue => -currentAngle / 360f;
+		float total = 0f;
+		foreach (IXRSelectInteractor interactor in interactorsSelecting) {
+			Vector2 localDir = transform.InverseTransformPoint(interactor.transform.position).normalized;
+			float angle = Mathf.Atan2(localDir.y, localDir.x) * Mathf.Rad2Deg - 90f;
+			total += angle;
+		}
+		return total / interactorsSelecting.Count;
+	}
+
+	public float GetSteerValue => -currentAngle / maxAngle;
 }
