@@ -1,12 +1,17 @@
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class CarController : MonoBehaviour
 {
+	[Header("Car elements")]
 	[SerializeField] private Wheel[] wheels;
-	public Vector3 centerOfMass;
-
 	[SerializeField] private SteeringWheelController steeringWheel;
+	[SerializeField] private Gearbox gearbox;
+
+	[Header("Car settings")]
+	[SerializeField] private InputActionProperty throttleControl;
+
 	private float steer;
 
     void Update()
@@ -22,6 +27,7 @@ public class CarController : MonoBehaviour
 	}
 
 	private void FixedUpdate() {
+		ApplyThrottle();
 		Steer();
 	}
 
@@ -34,6 +40,13 @@ public class CarController : MonoBehaviour
 			float steerAngle = steer * 35f;
 
 			wheel.collider.steerAngle = Mathf.Lerp(wheel.collider.steerAngle, steerAngle, 0.6f);
+		}
+	}
+
+	private void ApplyThrottle() {
+		foreach (var wheel in wheels) {
+			wheel.collider.motorTorque = throttleControl.action.ReadValue<float>()
+										* (float)gearbox.CurrentGear * 300f;
 		}
 	}
 }
