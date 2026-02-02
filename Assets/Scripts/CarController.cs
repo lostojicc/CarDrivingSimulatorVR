@@ -31,7 +31,6 @@ public class CarController : MonoBehaviour
 			if (wheel.axel == WheelAxel.Rear) continue;
 	
 			steer = steeringWheel.GetSteerValue;
-			Debug.Log(steer);
 			float steerAngle = steer * 35f;
 
 			wheel.collider.steerAngle = Mathf.Lerp(wheel.collider.steerAngle, steerAngle, 0.6f);

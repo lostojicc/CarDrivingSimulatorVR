@@ -45,19 +45,21 @@ public class SteeringWheelController : XRBaseInteractable {
 		currentAngle += delta;
 		currentAngle = Mathf.Clamp(currentAngle, -maxAngle, maxAngle);
 
-		Vector3 euler = wheelTransform.localEulerAngles;
-		euler.z = currentAngle;
-		wheelTransform.localEulerAngles = euler;
+		ApplyRotation();
 
 		lastInteractorAngle = handAngle;
 	}
 
+	private void ApplyRotation() {
+        Vector3 euler = wheelTransform.localEulerAngles;
+        euler.z = currentAngle;
+        wheelTransform.localEulerAngles = euler;
+    }
+
 	private void RecenterWheel() {
 		currentAngle = Mathf.Lerp(currentAngle, 0f, recenterSpeed * Time.deltaTime);
 
-		Vector3 euler = wheelTransform.localEulerAngles;
-		euler.z = currentAngle;
-		wheelTransform.localEulerAngles = euler;
+		ApplyRotation();
 	}
 
 	private float GetInteractorAngle() {
