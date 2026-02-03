@@ -68,10 +68,11 @@ public class SteeringWheelController : XRBaseInteractable {
 
 		float total = 0f;
 		foreach (IXRSelectInteractor interactor in interactorsSelecting) {
-			Vector2 localDir = transform.InverseTransformPoint(interactor.transform.position).normalized;
-			float angle = Mathf.Atan2(localDir.y, localDir.x) * Mathf.Rad2Deg - 90f;
+            Vector3 toHand = interactor.transform.position - transform.position;
+            Vector3 projected = Vector3.ProjectOnPlane(toHand, transform.forward);
+            float angle = Vector3.SignedAngle(transform.up, projected, transform.forward);
 			total += angle;
-		}
+        }
 		return total / interactorsSelecting.Count;
 	}
 

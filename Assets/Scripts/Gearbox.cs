@@ -17,6 +17,5 @@ public class Gearbox : MonoBehaviour {
     private void SetGear(Gear gear) {
 		if (CurrentGear == gear) return;
 		CurrentGear = gear;
-		Debug.Log(gear.ToString());
 	}
 }

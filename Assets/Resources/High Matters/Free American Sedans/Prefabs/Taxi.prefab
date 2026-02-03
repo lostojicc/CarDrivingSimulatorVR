@@ -178,8 +178,20 @@ MonoBehaviour:
   - model: {fileID: 7032835409953742253}
     collider: {fileID: 4963906611014126169}
     axel: 1
-  centerOfMass: {x: 0, y: 0, z: 0}
   steeringWheel: {fileID: 7316218778477928567}
+  gearbox: {fileID: 0}
+  throttleControl:
+    m_UseReference: 0
+    m_Action:
+      m_Name: 
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 936387c0-a6aa-441d-8c75-06f036470d60
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    m_Reference: {fileID: 0}
 --- !u!1 &299681807505878935
 GameObject:
   m_ObjectHideFlags: 0
@@ -857,12 +869,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4194393703435961243}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.000000059604645, y: 0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.9127322, y: -0.2325469, z: 1.0793023}
+  m_LocalRotation: {x: 0.000000059604645, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.0107322335, y: -0.021546915, z: -0.035697937}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8672657963725076927}
+  m_Father: {fileID: 3045491805762110056}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4438033605938781733
 MeshFilter:
@@ -2100,6 +2112,38 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &8045683042402507636
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3045491805762110056}
+  m_Layer: 0
+  m_Name: TDoorHinge_FL
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3045491805762110056
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8045683042402507636}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.902, y: -0.211, z: 1.115}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6658890618386318352}
+  m_Father: {fileID: 8672657963725076927}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8138338626926873607
 GameObject:
   m_ObjectHideFlags: 0
@@ -2361,7 +2405,7 @@ Transform:
   m_Children:
   - {fileID: 4280432733534082382}
   - {fileID: 1436761443246086997}
-  - {fileID: 6658890618386318352}
   - {fileID: 6901045049915148771}
+  - {fileID: 3045491805762110056}
   m_Father: {fileID: 603920620299253334}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

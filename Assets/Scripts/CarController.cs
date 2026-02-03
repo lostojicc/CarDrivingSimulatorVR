@@ -8,6 +8,8 @@ public class CarController : MonoBehaviour
 	[SerializeField] private Wheel[] wheels;
 	[SerializeField] private SteeringWheelController steeringWheel;
 	[SerializeField] private Gearbox gearbox;
+	public Transform driverSeat;
+	public DoorController door;
 
 	[Header("Car settings")]
 	[SerializeField] private InputActionProperty throttleControl;
@@ -27,6 +29,9 @@ public class CarController : MonoBehaviour
 	}
 
 	private void FixedUpdate() {
+		if (PlayerController.Instance.Location == PlayerLocation.None)
+			return;
+
 		ApplyThrottle();
 		Steer();
 	}

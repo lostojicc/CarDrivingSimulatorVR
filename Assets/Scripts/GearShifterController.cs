@@ -87,10 +87,12 @@ public class GearShifterController : XRBaseInteractable {
     }
 
     private float GetInteractorAngle() {
-        if (interactorsSelecting.Count == 0)
-            return 0f;
+        if (interactorsSelecting.Count == 0) return 0f;
 
-        Vector2 localDir = cylinder.InverseTransformPoint(interactorsSelecting[0].transform.position).normalized; 
-        return Mathf.Atan2(localDir.y, localDir.x) * Mathf.Rad2Deg - 90f;
+        Vector3 toHand = interactorsSelecting[0].transform.position - cylinder.position;
+        Vector3 projected = Vector3.ProjectOnPlane(toHand, cylinder.forward);
+        float angle = Vector3.SignedAngle(cylinder.right, projected, cylinder.forward);
+
+        return angle;
     }
 }
