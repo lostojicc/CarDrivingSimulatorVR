@@ -12,7 +12,8 @@ public class CarController : MonoBehaviour
 	public DoorController door;
 
 	[Header("Car settings")]
-	[SerializeField] private InputActionProperty throttleControl;
+	[SerializeField] private InputActionProperty throttleInput;
+	[SerializeField] private InputActionProperty brakeInput;
 
 	private float steer;
 
@@ -32,11 +33,17 @@ public class CarController : MonoBehaviour
 		if (PlayerController.Instance.Location == PlayerLocation.None)
 			return;
 
+		Brake();
 		ApplyThrottle();
 		Steer();
 	}
 
-	private void Steer() {
+    private void Brake() {
+		foreach (var wheel in wheels)
+			wheel.collider.brakeTorque = brakeInput.action.ReadValue<float>() * 150f;
+    }
+
+    private void Steer() {
 		
 		foreach (var wheel in wheels) {
 			if (wheel.axel == WheelAxel.Rear) continue;
@@ -50,7 +57,7 @@ public class CarController : MonoBehaviour
 
 	private void ApplyThrottle() {
 		foreach (var wheel in wheels) {
-			wheel.collider.motorTorque = throttleControl.action.ReadValue<float>()
+			wheel.collider.motorTorque = throttleInput.action.ReadValue<float>()
 										* (float)gearbox.CurrentGear * 300f;
 		}
 	}
