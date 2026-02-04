@@ -180,13 +180,27 @@ MonoBehaviour:
     axel: 1
   steeringWheel: {fileID: 7316218778477928567}
   gearbox: {fileID: 0}
-  throttleControl:
+  driverSeat: {fileID: 0}
+  door: {fileID: 0}
+  throttleInput:
     m_UseReference: 0
     m_Action:
-      m_Name: 
+      m_Name: Throttle Input
       m_Type: 0
       m_ExpectedControlType: 
-      m_Id: 936387c0-a6aa-441d-8c75-06f036470d60
+      m_Id: b84f6c63-45eb-42cd-891f-917738be7f06
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    m_Reference: {fileID: 0}
+  brakeInput:
+    m_UseReference: 0
+    m_Action:
+      m_Name: Brake Input
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 0ef26ad6-84a9-4ce4-bb26-8beb7423165d
       m_Processors: 
       m_Interactions: 
       m_SingletonActionBindings: []
