@@ -11,11 +11,12 @@ public class TeleportationActivator : MonoBehaviour
 	void Start()
 	{
 		teleportInteractor.gameObject.SetActive(false);
-
         teleportActivatorAction.action.performed += Action_performed;
 	}
 
     private void Action_performed(InputAction.CallbackContext obj) {
+		if (PlayerController.Instance.Location == PlayerLocation.Car)
+			return;
 		teleportInteractor.gameObject.SetActive(true);
     }
 

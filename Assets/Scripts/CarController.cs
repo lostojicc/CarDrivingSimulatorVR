@@ -11,6 +11,13 @@ public class CarController : MonoBehaviour
 	public Transform driverSeat;
 	public DoorController door;
 
+	[Header("SFX")]
+	[SerializeField] private AudioSource throttleAudio;
+	[SerializeField] private float minPitch = 1f;
+	[SerializeField] private float maxPitch = 1.7f;
+	[SerializeField] private float minVolume = 0.2f;
+	[SerializeField] private float maxVolume = 0.5f;
+
 	[Header("Car settings")]
 	[SerializeField] private InputActionProperty throttleInput;
 	[SerializeField] private InputActionProperty brakeInput;
@@ -19,7 +26,11 @@ public class CarController : MonoBehaviour
 
     void Update()
 	{
-		AnimateWheels();
+        float throttle = throttleInput.action.ReadValue<float>();
+        throttleAudio.pitch = Mathf.Lerp(throttleAudio.pitch, throttle * (maxPitch - minPitch) + minPitch, Time.deltaTime);
+        throttleAudio.volume = Mathf.Lerp(throttleAudio.volume, throttle * (maxVolume - minVolume) + minVolume, Time.deltaTime);
+
+        AnimateWheels();
 	}
 
 	private void AnimateWheels() {
@@ -56,9 +67,7 @@ public class CarController : MonoBehaviour
 	}
 
 	private void ApplyThrottle() {
-		foreach (var wheel in wheels) {
-			wheel.collider.motorTorque = throttleInput.action.ReadValue<float>()
-										* (float)gearbox.CurrentGear * 300f;
-		}
+        foreach (var wheel in wheels) 
+			wheel.collider.motorTorque = throttleInput.action.ReadValue<float>() * (float)gearbox.CurrentGear * 300f;
 	}
 }

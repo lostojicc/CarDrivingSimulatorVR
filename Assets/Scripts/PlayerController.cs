@@ -33,7 +33,7 @@ public class PlayerController : Singleton<PlayerController>
     }
 
     private void TryExitCar() {
-		if (!car.door.IsOpened)
+		if (car.door.DoorState != DoorState.Open)
 			return;
 
 		ExitCar();
@@ -50,7 +50,7 @@ public class PlayerController : Singleton<PlayerController>
     }
 
     private void TryEnterCar() {
-		if (!car.door.IsOpened)
+		if (car.door.DoorState != DoorState.Open)
 			return;
 
 		float distance = Vector3.Distance(car.transform.position, transform.position);
