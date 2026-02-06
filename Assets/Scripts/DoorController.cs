@@ -7,7 +7,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 public enum DoorState {
     Open,
-    Closed,
+    Shut,
     Opening
 }
 
@@ -16,15 +16,12 @@ public class DoorController : XRBaseInteractable {
     [SerializeField] private float maxAngle = 45f;
     [SerializeField] private float snapSpeed = 3f;
 
-    [Header("SFX")]
-    [SerializeField] private AudioSource doorAudioSource;
-    [SerializeField] private AudioClip openAudio;
-    [SerializeField] private AudioClip closeAudio;
-
     private float currentAngle = 0f;
     private float lastInteractorAngle = 0f;
     private bool isGrabbed = false;
-    public DoorState DoorState { get; private set; } = DoorState.Closed;
+    public DoorState DoorState { get; private set; } = DoorState.Shut;
+    public event Action OnDoorOpened;
+    public event Action OnDoorShut;
 
     protected override void OnSelectEntered(SelectEnterEventArgs args) {
         base.OnSelectEntered(args);
@@ -54,9 +51,9 @@ public class DoorController : XRBaseInteractable {
 
         float delta = Mathf.DeltaAngle(lastInteractorAngle, handAngle);
 
-        if (Math.Abs(delta) > 0.01f && DoorState == DoorState.Closed) {
+        if (Math.Abs(delta) > 0.01f && DoorState == DoorState.Shut) {
             DoorState = DoorState.Opening;
-            doorAudioSource.PlayOneShot(openAudio);
+            OnDoorOpened?.Invoke();
         }
 
         currentAngle += delta;
@@ -82,9 +79,9 @@ public class DoorController : XRBaseInteractable {
         if (target == maxAngle && currentAngle >= maxAngle - 0.1f) 
             DoorState = DoorState.Open;
 
-        if (target == 0f && currentAngle <= 0.1f && DoorState != DoorState.Closed) { 
-            DoorState = DoorState.Closed;
-            doorAudioSource.PlayOneShot(closeAudio);
+        if (target == 0f && currentAngle <= 0.1f && DoorState != DoorState.Shut) { 
+            DoorState = DoorState.Shut;
+            OnDoorShut?.Invoke();
         }
     }
 

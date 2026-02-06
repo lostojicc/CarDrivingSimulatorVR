@@ -7,7 +7,6 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 public class GearShifterController : XRBaseInteractable {
 	// Start is called once before the first execution of Update after the MonoBehaviour is created
 	[Header("Shifter")]
-	[SerializeField] private Transform cylinder;
 	[SerializeField] private float maxAngle = 25f;
 	[SerializeField] private float snapSpeed = 8f;
 
@@ -17,11 +16,6 @@ public class GearShifterController : XRBaseInteractable {
 	private float currentAngle = 0f;
 	private float lastInteractorAngle = 0f;
 	private bool isGrabbed = false;
-    private Quaternion initialRotation;
-
-    private void Start() {
-        initialRotation = transform.rotation;
-    }
 
     protected override void OnSelectEntered(SelectEnterEventArgs args) {
         base.OnSelectEntered(args);
@@ -82,16 +76,17 @@ public class GearShifterController : XRBaseInteractable {
     }
 
     private void ApplyRotation() {
-        transform.rotation = initialRotation;
-        transform.RotateAround(cylinder.position, cylinder.forward, currentAngle);
+        Vector3 euler = transform.localEulerAngles;
+        euler.z = currentAngle;
+        transform.localEulerAngles = euler;
     }
 
     private float GetInteractorAngle() {
         if (interactorsSelecting.Count == 0) return 0f;
 
-        Vector3 toHand = interactorsSelecting[0].transform.position - cylinder.position;
-        Vector3 projected = Vector3.ProjectOnPlane(toHand, cylinder.forward);
-        float angle = Vector3.SignedAngle(cylinder.right, projected, cylinder.forward);
+        Vector3 toHand = interactorsSelecting[0].transform.position - transform.position;
+        Vector3 projected = Vector3.ProjectOnPlane(toHand, transform.forward);
+        float angle = Vector3.SignedAngle(transform.up, projected, transform.forward);
 
         return angle;
     }

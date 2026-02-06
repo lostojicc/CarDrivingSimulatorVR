@@ -4,31 +4,48 @@ using UnityEngine.InputSystem;
 
 public class CarController : MonoBehaviour
 {
-	[Header("Car elements")]
+	[Header("Car Elements")]
 	[SerializeField] private Wheel[] wheels;
 	[SerializeField] private SteeringWheelController steeringWheel;
 	[SerializeField] private Gearbox gearbox;
 	public Transform driverSeat;
 	public DoorController door;
 
-	[Header("SFX")]
-	[SerializeField] private AudioSource throttleAudio;
-	[SerializeField] private float minPitch = 1f;
-	[SerializeField] private float maxPitch = 1.7f;
+	[Header("Car Settings")]
+	[SerializeField] private float engineBrakeTorque = 500f;
+	[SerializeField] private float minEngineBrakeSpeed = 1f;
+
+	[Header("Engine Audio Settings")]
+	[SerializeField] private AudioSource engineAudio;
+	[SerializeField] private float minPitch = 0.2f;
+	[SerializeField] private float maxPitch = 1.2f;
 	[SerializeField] private float minVolume = 0.2f;
 	[SerializeField] private float maxVolume = 0.5f;
 
-	[Header("Car settings")]
+	[Header("SFX Settings")]
+	[SerializeField] private AudioSource SFXAudio;
+	[SerializeField] private AudioClip doorOpened;
+	[SerializeField] private AudioClip doorShut;
+	[SerializeField] private AudioClip gearChanged;
+	[SerializeField] private AudioClip crash;
+
+	[Header("Input Settings")]
 	[SerializeField] private InputActionProperty throttleInput;
 	[SerializeField] private InputActionProperty brakeInput;
 
 	private float steer;
 
+    private void Start() {
+        gearbox.OnGearChanged += HandleGearChanged;
+		door.OnDoorOpened += HandleDoorOpened;
+		door.OnDoorShut += HandleDoorShut;
+    }
+
     void Update()
 	{
         float throttle = throttleInput.action.ReadValue<float>();
-        throttleAudio.pitch = Mathf.Lerp(throttleAudio.pitch, throttle * (maxPitch - minPitch) + minPitch, Time.deltaTime);
-        throttleAudio.volume = Mathf.Lerp(throttleAudio.volume, throttle * (maxVolume - minVolume) + minVolume, Time.deltaTime);
+        engineAudio.pitch = Mathf.Lerp(engineAudio.pitch, throttle * (maxPitch - minPitch) + minPitch, Time.deltaTime * 2f);
+        engineAudio.volume = Mathf.Lerp(engineAudio.volume, throttle * (maxVolume - minVolume) + minVolume, Time.deltaTime);
 
         AnimateWheels();
 	}
@@ -50,8 +67,24 @@ public class CarController : MonoBehaviour
 	}
 
     private void Brake() {
-		foreach (var wheel in wheels)
-			wheel.collider.brakeTorque = brakeInput.action.ReadValue<float>() * 150f;
+        float brakeInputValue = brakeInput.action.ReadValue<float>();
+        float throttle = throttleInput.action.ReadValue<float>();
+
+        foreach (var wheel in wheels) {
+            if (brakeInputValue > 0.05f) {
+                wheel.collider.brakeTorque = brakeInputValue * 4000f;
+                continue;
+            }
+
+            if (Mathf.Abs(throttle) < 0.05f &&
+                wheel.collider.attachedRigidbody.linearVelocity.magnitude > minEngineBrakeSpeed) {
+                wheel.collider.brakeTorque =
+                    engineBrakeTorque * Mathf.Abs((float)gearbox.CurrentGear);
+            }
+            else {
+                wheel.collider.brakeTorque = 0f;
+            }
+        }
     }
 
     private void Steer() {
@@ -68,6 +101,25 @@ public class CarController : MonoBehaviour
 
 	private void ApplyThrottle() {
         foreach (var wheel in wheels) 
-			wheel.collider.motorTorque = throttleInput.action.ReadValue<float>() * (float)gearbox.CurrentGear * 300f;
+			wheel.collider.motorTorque = throttleInput.action.ReadValue<float>() * (float)gearbox.CurrentGear * 1500f;
 	}
+
+	private void HandleDoorOpened() {
+		SFXAudio.PlayOneShot(doorOpened);
+	}
+	
+	private void HandleDoorShut() {
+        SFXAudio.PlayOneShot(doorShut);
+    }
+	
+	private void HandleGearChanged() {
+        SFXAudio.PlayOneShot(gearChanged);
+    }
+
+    private void OnCollisionEnter(Collision collision) {
+        float impactForce = collision.relativeVelocity.magnitude;
+
+		if (impactForce > 3f)
+			SFXAudio.PlayOneShot(crash, Mathf.Clamp((impactForce - 3) / 22f, 0.2f, 1f));
+    }
 }
