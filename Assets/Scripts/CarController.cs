@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
 
 public class CarController : MonoBehaviour
 {
@@ -14,6 +15,8 @@ public class CarController : MonoBehaviour
 	[Header("Car Settings")]
 	[SerializeField] private float engineBrakeTorque = 500f;
 	[SerializeField] private float minEngineBrakeSpeed = 1f;
+	[SerializeField] private float maxTorque = 1500f;
+	[SerializeField] private float torqueResponse = 3f;
 
 	[Header("Engine Audio Settings")]
 	[SerializeField] private AudioSource engineAudio;
@@ -100,8 +103,11 @@ public class CarController : MonoBehaviour
 	}
 
 	private void ApplyThrottle() {
+		float throttle = throttleInput.action.ReadValue<float>();
+		float targetTorque = throttle * (float)gearbox.CurrentGear * maxTorque;
+
         foreach (var wheel in wheels) 
-			wheel.collider.motorTorque = throttleInput.action.ReadValue<float>() * (float)gearbox.CurrentGear * 1500f;
+			wheel.collider.motorTorque = Mathf.Lerp(wheel.collider.motorTorque, targetTorque, torqueResponse * Time.fixedDeltaTime);
 	}
 
 	private void HandleDoorOpened() {
@@ -119,7 +125,14 @@ public class CarController : MonoBehaviour
     private void OnCollisionEnter(Collision collision) {
         float impactForce = collision.relativeVelocity.magnitude;
 
-		if (impactForce > 3f)
-			SFXAudio.PlayOneShot(crash, Mathf.Clamp((impactForce - 3) / 22f, 0.2f, 1f));
+		if (impactForce > 3f) {
+            SFXAudio.PlayOneShot(crash, Mathf.Clamp((impactForce - 3) / 22f, 0.2f, 1f));
+            TriggerHapticFeedback(impactForce);
+        }
+    }
+
+    private void TriggerHapticFeedback(float amplitude) {
+		HapticsUtility.SendHapticImpulse(Mathf.Clamp((amplitude - 3) / 22f, 0.1f, 1f), 
+											Mathf.Clamp((amplitude - 3) / 22f, 0.1f, 0.3f), HapticsUtility.Controller.Both);
     }
 }
