@@ -3,8 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
 
-public class CarController : MonoBehaviour
-{
+public class CarController : MonoBehaviour {
 	[Header("Car Elements")]
 	[SerializeField] private Wheel[] wheels;
 	[SerializeField] private SteeringWheelController steeringWheel;
@@ -37,20 +36,23 @@ public class CarController : MonoBehaviour
 	[SerializeField] private InputActionProperty brakeInput;
 
 	private float steer;
+	private bool carOn = false;
 
-    private void Start() {
-        gearbox.OnGearChanged += HandleGearChanged;
+	private void Start() {
+		gearbox.OnGearChanged += HandleGearChanged;
 		door.OnDoorOpened += HandleDoorOpened;
 		door.OnDoorShut += HandleDoorShut;
-    }
+	}
 
-    void Update()
-	{
-        float throttle = throttleInput.action.ReadValue<float>();
-        engineAudio.pitch = Mathf.Lerp(engineAudio.pitch, throttle * (maxPitch - minPitch) + minPitch, Time.deltaTime * 2f);
-        engineAudio.volume = Mathf.Lerp(engineAudio.volume, throttle * (maxVolume - minVolume) + minVolume, Time.deltaTime);
+	void Update() {
+		AnimateWheels();
 
-        AnimateWheels();
+		if (PlayerController.Instance.Location != PlayerLocation.Car || !carOn)
+			return;
+
+		float throttle = throttleInput.action.ReadValue<float>();
+		engineAudio.pitch = Mathf.Lerp(engineAudio.pitch, throttle * (maxPitch - minPitch) + minPitch, Time.deltaTime * 2f);
+		engineAudio.volume = Mathf.Lerp(engineAudio.volume, throttle * (maxVolume - minVolume) + minVolume, Time.deltaTime);
 	}
 
 	private void AnimateWheels() {
@@ -60,13 +62,35 @@ public class CarController : MonoBehaviour
 		}
 	}
 
+	public void StartStopEngine() {
+		carOn = !carOn;
+
+		if (carOn) {
+            engineAudio.Play();
+            for (float t = 0; t < 1.0f; t += Time.deltaTime)
+                engineAudio.volume = Mathf.Lerp(engineAudio.volume, 0.2f, t);
+            steeringWheel.CanBeTurned = true;
+			return;
+        }
+
+		for (float t = 0; t < 1.0f; t += Time.deltaTime)
+			engineAudio.volume = Mathf.Lerp(engineAudio.volume, 0, t);
+		engineAudio.Stop();
+		steeringWheel.CanBeTurned = false;
+	}
+
 	private void FixedUpdate() {
+		Steer();
+
 		if (PlayerController.Instance.Location == PlayerLocation.None)
 			return;
 
 		Brake();
+
+		if (!carOn)
+			return;
+
 		ApplyThrottle();
-		Steer();
 	}
 
     private void Brake() {

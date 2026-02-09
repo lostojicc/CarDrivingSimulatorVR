@@ -13,6 +13,7 @@ public class SteeringWheelController : XRBaseInteractable {
 	private float currentAngle = 0f;
 	private float lastInteractorAngle = 0f;
 	private bool isGrabbed = false;
+	public bool CanBeTurned { get; set; }
 
 	protected override void OnSelectEntered(SelectEnterEventArgs args) {
 		base.OnSelectEntered(args);
@@ -30,6 +31,9 @@ public class SteeringWheelController : XRBaseInteractable {
 		base.ProcessInteractable(updatePhase);
 
 		if (updatePhase == XRInteractionUpdateOrder.UpdatePhase.Dynamic) {
+			if (!CanBeTurned)
+				return;
+
 			if (isGrabbed)
 				RotateWithHand();
 			else
